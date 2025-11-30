@@ -1,0 +1,402 @@
+-- Adopt Me House Cloner Script (Mobile Optimized)
+-- Place this in StarterGui as a LocalScript
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "HouseClonerGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame (Smaller for mobile)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 280, 0, 380)
+mainFrame.Position = UDim2.new(0.5, -140, 0.5, -190)
+mainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 15)
+corner.Parent = mainFrame
+
+-- Minimize Button
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Name = "MinimizeButton"
+minimizeButton.Size = UDim2.new(0, 30, 0, 30)
+minimizeButton.Position = UDim2.new(1, -35, 0, 5)
+minimizeButton.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+minimizeButton.BorderSizePixel = 0
+minimizeButton.Text = "-"
+minimizeButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+minimizeButton.TextSize = 24
+minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.ZIndex = 10
+minimizeButton.Parent = mainFrame
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 8)
+minCorner.Parent = minimizeButton
+
+-- Minimized Frame (Small button when minimized)
+local minimizedFrame = Instance.new("TextButton")
+minimizedFrame.Name = "MinimizedFrame"
+minimizedFrame.Size = UDim2.new(0, 120, 0, 40)
+minimizedFrame.Position = UDim2.new(0, 10, 1, -50)
+minimizedFrame.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+minimizedFrame.BorderSizePixel = 0
+minimizedFrame.Text = "House Cloner"
+minimizedFrame.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizedFrame.TextSize = 14
+minimizedFrame.Font = Enum.Font.GothamBold
+minimizedFrame.Visible = false
+minimizedFrame.Parent = screenGui
+
+local minFrameCorner = Instance.new("UICorner")
+minFrameCorner.CornerRadius = UDim.new(0, 10)
+minFrameCorner.Parent = minimizedFrame
+
+-- Header
+local header = Instance.new("TextLabel")
+header.Name = "Header"
+header.Size = UDim2.new(1, -40, 0, 45)
+header.Position = UDim2.new(0, 0, 0, 8)
+header.BackgroundTransparency = 1
+header.Text = "House Cloner"
+header.TextColor3 = Color3.fromRGB(147, 51, 234)
+header.TextSize = 22
+header.Font = Enum.Font.GothamBold
+header.Parent = mainFrame
+
+-- Username Input
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Size = UDim2.new(1, -30, 0, 25)
+usernameLabel.Position = UDim2.new(0, 15, 0, 60)
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.Text = "Enter Username"
+usernameLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+usernameLabel.TextSize = 13
+usernameLabel.Font = Enum.Font.GothamBold
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.Parent = mainFrame
+
+local usernameBox = Instance.new("TextBox")
+usernameBox.Name = "UsernameBox"
+usernameBox.Size = UDim2.new(1, -75, 0, 35)
+usernameBox.Position = UDim2.new(0, 15, 0, 88)
+usernameBox.BackgroundColor3 = Color3.fromRGB(240, 240, 245)
+usernameBox.BorderSizePixel = 0
+usernameBox.Text = ""
+usernameBox.PlaceholderText = "Username"
+usernameBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+usernameBox.TextSize = 14
+usernameBox.Font = Enum.Font.Gotham
+usernameBox.Parent = mainFrame
+
+local boxCorner = Instance.new("UICorner")
+boxCorner.CornerRadius = UDim.new(0, 8)
+boxCorner.Parent = usernameBox
+
+local boxPadding = Instance.new("UIPadding")
+boxPadding.PaddingLeft = UDim.new(0, 8)
+boxPadding.Parent = usernameBox
+
+-- Load Button
+local loadButton = Instance.new("TextButton")
+loadButton.Name = "LoadButton"
+loadButton.Size = UDim2.new(0, 50, 0, 35)
+loadButton.Position = UDim2.new(1, -65, 0, 88)
+loadButton.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+loadButton.BorderSizePixel = 0
+loadButton.Text = "LOAD"
+loadButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+loadButton.TextSize = 12
+loadButton.Font = Enum.Font.GothamBold
+loadButton.Parent = mainFrame
+
+local loadCorner = Instance.new("UICorner")
+loadCorner.CornerRadius = UDim.new(0, 8)
+loadCorner.Parent = loadButton
+
+-- Avatar Display Frame
+local avatarFrame = Instance.new("Frame")
+avatarFrame.Name = "AvatarFrame"
+avatarFrame.Size = UDim2.new(1, -30, 0, 110)
+avatarFrame.Position = UDim2.new(0, 15, 0, 135)
+avatarFrame.BackgroundColor3 = Color3.fromRGB(237, 233, 254)
+avatarFrame.BorderSizePixel = 0
+avatarFrame.Visible = false
+avatarFrame.Parent = mainFrame
+
+local avatarCorner = Instance.new("UICorner")
+avatarCorner.CornerRadius = UDim.new(0, 12)
+avatarCorner.Parent = avatarFrame
+
+-- Avatar Image
+local avatarImage = Instance.new("ImageLabel")
+avatarImage.Name = "AvatarImage"
+avatarImage.Size = UDim2.new(0, 70, 0, 70)
+avatarImage.Position = UDim2.new(0.5, -35, 0, 10)
+avatarImage.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+avatarImage.BorderSizePixel = 2
+avatarImage.BorderColor3 = Color3.fromRGB(147, 51, 234)
+avatarImage.Parent = avatarFrame
+
+local imageCorner = Instance.new("UICorner")
+imageCorner.CornerRadius = UDim.new(1, 0)
+imageCorner.Parent = avatarImage
+
+-- Username Display
+local usernameDisplay = Instance.new("TextLabel")
+usernameDisplay.Size = UDim2.new(1, 0, 0, 22)
+usernameDisplay.Position = UDim2.new(0, 0, 0, 82)
+usernameDisplay.BackgroundTransparency = 1
+usernameDisplay.Text = ""
+usernameDisplay.TextColor3 = Color3.fromRGB(147, 51, 234)
+usernameDisplay.TextSize = 14
+usernameDisplay.Font = Enum.Font.GothamBold
+usernameDisplay.Parent = avatarFrame
+
+-- Clone Button
+local cloneButton = Instance.new("TextButton")
+cloneButton.Name = "CloneButton"
+cloneButton.Size = UDim2.new(1, -30, 0, 40)
+cloneButton.Position = UDim2.new(0, 15, 0, 255)
+cloneButton.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+cloneButton.BorderSizePixel = 0
+cloneButton.Text = "CLONE HOUSE"
+cloneButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+cloneButton.TextSize = 16
+cloneButton.Font = Enum.Font.GothamBold
+cloneButton.Visible = false
+cloneButton.Parent = mainFrame
+
+local cloneCorner = Instance.new("UICorner")
+cloneCorner.CornerRadius = UDim.new(0, 10)
+cloneCorner.Parent = cloneButton
+
+-- Progress Frame
+local progressFrame = Instance.new("Frame")
+progressFrame.Name = "ProgressFrame"
+progressFrame.Size = UDim2.new(1, -30, 0, 80)
+progressFrame.Position = UDim2.new(0, 15, 0, 255)
+progressFrame.BackgroundTransparency = 1
+progressFrame.Visible = false
+progressFrame.Parent = mainFrame
+
+local progressText = Instance.new("TextLabel")
+progressText.Size = UDim2.new(1, 0, 0, 35)
+progressText.BackgroundTransparency = 1
+progressText.Text = "0%"
+progressText.TextColor3 = Color3.fromRGB(147, 51, 234)
+progressText.TextSize = 26
+progressText.Font = Enum.Font.GothamBold
+progressText.Parent = progressFrame
+
+local progressSubtext = Instance.new("TextLabel")
+progressSubtext.Size = UDim2.new(1, 0, 0, 15)
+progressSubtext.Position = UDim2.new(0, 0, 0, 30)
+progressSubtext.BackgroundTransparency = 1
+progressSubtext.Text = "Cloning house..."
+progressSubtext.TextColor3 = Color3.fromRGB(100, 100, 100)
+progressSubtext.TextSize = 11
+progressSubtext.Font = Enum.Font.Gotham
+progressSubtext.Parent = progressFrame
+
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(1, 0, 0, 25)
+progressBar.Position = UDim2.new(0, 0, 0, 50)
+progressBar.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+progressBar.BorderSizePixel = 0
+progressBar.Parent = progressFrame
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = progressBar
+
+local progressFill = Instance.new("Frame")
+progressFill.Name = "ProgressFill"
+progressFill.Size = UDim2.new(0, 0, 1, 0)
+progressFill.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+progressFill.BorderSizePixel = 0
+progressFill.Parent = progressBar
+
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = progressFill
+
+-- Error Frame
+local errorFrame = Instance.new("Frame")
+errorFrame.Name = "ErrorFrame"
+errorFrame.Size = UDim2.new(1, -30, 0, 120)
+errorFrame.Position = UDim2.new(0, 15, 0, 255)
+errorFrame.BackgroundColor3 = Color3.fromRGB(254, 226, 226)
+errorFrame.BorderColor3 = Color3.fromRGB(239, 68, 68)
+errorFrame.BorderSizePixel = 3
+errorFrame.Visible = false
+errorFrame.Parent = mainFrame
+
+local errorCorner = Instance.new("UICorner")
+errorCorner.CornerRadius = UDim.new(0, 10)
+errorCorner.Parent = errorFrame
+
+local errorIcon = Instance.new("TextLabel")
+errorIcon.Size = UDim2.new(1, 0, 0, 30)
+errorIcon.Position = UDim2.new(0, 0, 0, 8)
+errorIcon.BackgroundTransparency = 1
+errorIcon.Text = "X"
+errorIcon.TextColor3 = Color3.fromRGB(185, 28, 28)
+errorIcon.TextSize = 24
+errorIcon.Font = Enum.Font.GothamBold
+errorIcon.Parent = errorFrame
+
+local errorTitle = Instance.new("TextLabel")
+errorTitle.Size = UDim2.new(1, 0, 0, 25)
+errorTitle.Position = UDim2.new(0, 0, 0, 42)
+errorTitle.BackgroundTransparency = 1
+errorTitle.Text = "ERROR"
+errorTitle.TextColor3 = Color3.fromRGB(185, 28, 28)
+errorTitle.TextSize = 18
+errorTitle.Font = Enum.Font.GothamBold
+errorTitle.Parent = errorFrame
+
+local errorMessage = Instance.new("TextLabel")
+errorMessage.Size = UDim2.new(1, 0, 0, 22)
+errorMessage.Position = UDim2.new(0, 0, 0, 70)
+errorMessage.BackgroundTransparency = 1
+errorMessage.Text = "Not Enough Bucks!"
+errorMessage.TextColor3 = Color3.fromRGB(220, 38, 38)
+errorMessage.TextSize = 15
+errorMessage.Font = Enum.Font.GothamBold
+errorMessage.Parent = errorFrame
+
+local errorSubtext = Instance.new("TextLabel")
+errorSubtext.Size = UDim2.new(1, -10, 0, 18)
+errorSubtext.Position = UDim2.new(0, 5, 0, 95)
+errorSubtext.BackgroundTransparency = 1
+errorSubtext.Text = "You need more Bucks"
+errorSubtext.TextColor3 = Color3.fromRGB(185, 28, 28)
+errorSubtext.TextSize = 11
+errorSubtext.Font = Enum.Font.Gotham
+errorSubtext.Parent = errorFrame
+
+-- Functions
+local function loadAvatar()
+	local username = usernameBox.Text
+	if username ~= "" then
+		local success, userId = pcall(function()
+			return Players:GetUserIdFromNameAsync(username)
+		end)
+		
+		if success then
+			local thumbType = Enum.ThumbnailType.HeadShot
+			local thumbSize = Enum.ThumbnailSize.Size150x150
+			local content, isReady = Players:GetUserThumbnailAsync(userId, thumbType, thumbSize)
+			
+			avatarImage.Image = content
+			usernameDisplay.Text = username
+			avatarFrame.Visible = true
+			cloneButton.Visible = true
+			errorFrame.Visible = false
+		end
+	end
+end
+
+local function startCloning()
+	cloneButton.Visible = false
+	progressFrame.Visible = true
+	errorFrame.Visible = false
+	
+	-- Progress percentages over 20 seconds
+	local percentages = {5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 87}
+	local timePerStep = 20 / #percentages  -- Divide 20 seconds by number of steps
+	
+	for _, percent in ipairs(percentages) do
+		wait(timePerStep)
+		progressText.Text = percent .. "%"
+		
+		local goal = {Size = UDim2.new(percent/100, 0, 1, 0)}
+		local tween = TweenService:Create(progressFill, TweenInfo.new(timePerStep * 0.8), goal)
+		tween:Play()
+	end
+	
+	wait(0.5)
+	progressFrame.Visible = false
+	errorFrame.Visible = true
+end
+
+local function minimizeGui()
+	mainFrame.Visible = false
+	minimizedFrame.Visible = true
+end
+
+local function maximizeGui()
+	mainFrame.Visible = true
+	minimizedFrame.Visible = false
+end
+
+-- Event Connections
+loadButton.MouseButton1Click:Connect(loadAvatar)
+cloneButton.MouseButton1Click:Connect(startCloning)
+minimizeButton.MouseButton1Click:Connect(minimizeGui)
+minimizedFrame.MouseButton1Click:Connect(maximizeGui)
+
+-- Enter key support
+usernameBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		loadAvatar()
+	end
+end)
+
+-- Hover effects for minimize button
+minimizeButton.MouseEnter:Connect(function()
+	minimizeButton.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
+end)
+
+minimizeButton.MouseLeave:Connect(function()
+	minimizeButton.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+end)
+
+-- Make draggable
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+mainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+mainFrame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+print("House Cloner Loaded!")
